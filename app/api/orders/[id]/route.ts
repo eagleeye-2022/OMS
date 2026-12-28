@@ -3,6 +3,7 @@ import { Types } from 'mongoose'
 import { connectDB } from '@/lib/db'
 import { getSession } from '@/lib/auth'
 import Order from '@/models/Order'
+import Lead from '@/models/Lead'
 import ActivityLog from '@/models/ActivityLog'
 import Notification from '@/models/Notification'
 import {
@@ -51,11 +52,22 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ success: false, error: 'You do not have access to this order' }, { status: 403 })
     }
 
-    const logs = await ActivityLog.find({ order: id }).sort({ createdAt: -1 }).limit(20).lean()
+    // These texts live on the source lead and are read live, so later
+    // edits to the lead and previously converted orders are both covered.
+    const [logs, sourceLead] = await Promise.all([
+      ActivityLog.find({ order: id }).sort({ createdAt: -1 }).limit(20).lean(),
+      order.fromLead ? Lead.findById(order.fromLead).select('description specialRequirements notes').lean<{ description?: string; specialRequirements?: string; notes?: string }>() : null,
+    ])
 
     // Computed from the raw (pre-strip) doc — see getDispatchBlockReason's
     // doc comment on why this must survive stripSensitiveOrderFields.
-    const shapedOrder = { ...stripSensitiveOrderFields(order, session.role, session.email), dispatchBlockedReason: getDispatchBlockReason(order) }
+    const shapedOrder = {
+      ...stripSensitiveOrderFields(order, session.role, session.email),
+      dispatchBlockedReason: getDispatchBlockReason(order),
+      leadDescription: sourceLead?.description,
+      leadSpecialRequirements: sourceLead?.specialRequirements,
+      leadNotes: sourceLead?.notes,
+    }
     return NextResponse.json({ success: true, data: { order: shapedOrder, logs: filterActivityLogsForRole(logs, session.role, session.email) } })
   } catch (err) {
     console.error(err)

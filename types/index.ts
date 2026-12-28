@@ -201,6 +201,10 @@ export interface IOrder {
   orderNumber: string
   client: IClient | string
   fromLead?: string
+  /** Source lead's texts — only on GET /api/orders/[id], for lead-converted orders. */
+  leadDescription?: string
+  leadSpecialRequirements?: string
+  leadNotes?: string
   category: string
   productType: string
   quantity: number
