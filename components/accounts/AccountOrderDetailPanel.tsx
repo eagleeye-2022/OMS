@@ -95,6 +95,24 @@ export function AccountOrderDetailPanel({ order, logs, loading, onUpdated, onClo
           <div><span className="text-gray-400 block">Quantity</span><span className="font-medium text-gray-900">{order.quantity.toLocaleString()} units</span></div>
           {order.sizeBreakdown && <div><span className="text-gray-400 block">Sizes</span><span className="font-medium text-gray-900">{order.sizeBreakdown}</span></div>}
         </div>
+        {order.leadDescription && (
+          <div className="mt-3 text-sm">
+            <span className="text-gray-400 block">Description</span>
+            <p className="font-medium text-gray-900 whitespace-pre-line break-words">{order.leadDescription}</p>
+          </div>
+        )}
+        {order.leadSpecialRequirements && (
+          <div className="mt-3 text-sm">
+            <span className="text-gray-400 block">Special Requirements</span>
+            <p className="font-medium text-gray-900 whitespace-pre-line break-words">{order.leadSpecialRequirements}</p>
+          </div>
+        )}
+        {order.leadNotes && (
+          <div className="mt-3 text-sm">
+            <span className="text-gray-400 block">Lead Notes</span>
+            <p className="font-medium text-gray-900 whitespace-pre-line break-words">{order.leadNotes}</p>
+          </div>
+        )}
       </div>
       <RecordPaymentForm order={order} onRecorded={(p) => { setReceipt(p); onUpdated() }} />
 

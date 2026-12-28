@@ -56,6 +56,24 @@ export function OrderSpecsCard({ order, showDetailRows = true }: OrderSpecsCardP
         {order.productType ? ` — ${order.productType}` : ''}
         {order.sizeBreakdown ? `. Size breakdown: ${order.sizeBreakdown}` : ''}.
       </p>
+      {order.leadDescription && (
+        <div className={showDetailRows ? 'mb-4' : 'mt-4'}>
+          <p className="text-sm text-gray-500 mb-1">Description</p>
+          <p className="text-sm text-gray-900 whitespace-pre-line break-words">{order.leadDescription}</p>
+        </div>
+      )}
+      {order.leadSpecialRequirements && (
+        <div className={showDetailRows ? 'mb-4' : 'mt-4'}>
+          <p className="text-sm text-gray-500 mb-1">Special Requirements</p>
+          <p className="text-sm text-gray-900 whitespace-pre-line break-words">{order.leadSpecialRequirements}</p>
+        </div>
+      )}
+      {order.leadNotes && (
+        <div className={showDetailRows ? 'mb-4' : 'mt-4'}>
+          <p className="text-sm text-gray-500 mb-1">Lead Notes</p>
+          <p className="text-sm text-gray-900 whitespace-pre-line break-words">{order.leadNotes}</p>
+        </div>
+      )}
       {showDetailRows && (
         <div className="space-y-3">
           {rows.map(([label, value]) => (
